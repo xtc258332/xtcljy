@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我们的故事 | 情侣照片集</title>
+    <!-- 引入Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 引入Google字体 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        love: {
+                            primary: '#E91E63',
+                            secondary: '#FF6090',
+                            light: '#FFF0F5',
+                            dark: '#880E4F'
+                        }
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                        playfair: ['"Playfair Display"', 'serif']
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- 自定义工具类 -->
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .masonry-grid {
+                column-count: 1;
+                column-gap: 1.5rem;
+            }
+            @screen md {
+                .masonry-grid {
+                    column-count: 2;
+                }
+            }
+            @screen lg {
+                .masonry-grid {
+                    column-count: 3;
+                }
+            }
+            @screen xl {
+                .masonry-grid {
+                    column-count: 4;
+                }
+            }
+            .masonry-item {
+                break-inside: avoid;
+                margin-bottom: 1.5rem;
+            }
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .text-gradient {
+                background-clip: text;
+                -webkit-background-clip: text;
+                color: transparent;
+            }
+            .avatar-shadow {
+                box-shadow: 0 10px 25px -5px rgba(233, 30, 99, 0.2);
+            }
+        }
+    </style>
+    
+    <style>
+        /* 基础动画 */
+        .fade-in {
+            animation: fadeIn 0.8s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .scale-hover {
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .scale-hover:hover {
+            transform: scale(1.03);
+        }
+        
+        .heart-beat {
+            animation: heartBeat 1.5s infinite;
+        }
+        
+        @keyframes heartBeat {
+            0% { transform: scale(1); }
+            14% { transform: scale(1.1); }
+            28% { transform: scale(1); }
+            42% { transform: scale(1.1); }
+            70% { transform: scale(1); }
+        }
+        
+        /* 头像动画 */
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #fff0f5;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #ffccd5;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff8fab;
+        }
+        
+        /* 平滑滚动 */
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        /* 图片悬停效果 */
+        .photo-overlay {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+        
+        .photo-container:hover .photo-overlay {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="font-inter bg-love-light text-gray-800">
+    <!-- 导航栏 -->
+    <header id="navbar" class="fixed w-full top-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-sm shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <!-- 网站标题 -->
+            <a href="#" class="flex items-center space-x-2">
+                <span class="text-2xl text-love-primary heart-beat">
+                    <i class="fa fa-heart"></i>
+                </span>
+                <span class="text-xl font-playfair font-bold text-love-dark">我们的故事</span>
+            </a>
+            
+            <!-- 桌面导航 -->
+            <nav class="hidden md:flex items-center space-x-8">
+                <a href="#" class="font-medium hover:text-love-primary transition-colors">首页</a>
+                <a href="#gallery" class="font-medium hover:text-love-primary transition-colors">照片集</a>
+                <a href="#moments" class="font-medium hover:text-love-primary transition-colors">精彩瞬间</a>
+            </nav>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-xl text-love-primary">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t animate-fadeIn">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-3">
+                <a href="#" class="py-2 font-medium hover:text-love-primary transition-colors">首页</a>
+                <a href="#gallery" class="py-2 font-medium hover:text-love-primary transition-colors">照片集</a>
+                <a href="#moments" class="py-2 font-medium hover:text-love-primary transition-colors">精彩瞬间</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 英雄区域 -->
+    <section class="pt-28 pb-20 md:pt-40 md:pb-32 bg-gradient-to-b from-white to-love-light overflow-hidden">
+        <div class="container mx-auto px-4 relative">
+            <!-- 装饰元素 -->
+            <div class="absolute -top-20 -right-20 w-80 h-80 bg-love-primary/10 rounded-full blur-3xl"></div>
+            <div class="absolute -bottom-30 -left-20 w-96 h-96 bg-love-secondary/10 rounded-full blur-3xl"></div>
+            
+            <div class="max-w-3xl mx-auto text-center relative z-10">
+                <h1 class="text-[clamp(2.5rem,5vw,4rem)] font-playfair font-bold leading-tight mb-6 opacity-0" id="hero-title">
+                    我们的<span class="bg-gradient-to-r from-love-primary to-love-secondary text-gradient">爱情故事</span>
+                </h1>
+                <p class="text-gray-600 text-lg md:text-xl mb-10 max-w-2xl mx-auto opacity-0" id="hero-subtitle">
+                    每一张照片，都是我们爱情旅程中的珍贵回忆
+                </p>
+                <div class="flex flex-col sm:flex-row justify-center gap-4 opacity-0" id="hero-buttons">
+                    <a href="#gallery" class="px-8 py-3 bg-love-primary hover:bg-love-primary/90 text-white rounded-full font-medium transition-all shadow-lg hover:shadow-love-primary/30 hover:shadow-xl">
+                        浏览照片
+                    </a>
+                    <a href="#moments" class="px-8 py-3 bg-white hover:bg-gray-50 text-love-dark rounded-full font-medium transition-all shadow-md hover:shadow-lg border border-love-light">
+                        精彩瞬间
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 滚动指示器 -->
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
+                <a href="#gallery" class="text-love-primary/70 hover:text-love-primary transition-colors">
+                    <i class="fa fa-chevron-down"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 情侣头像区域 -->
+    <section class="py-16 md:py-24 bg-white relative overflow-hidden">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="text-center mb-12">
+                    <h2 class="text-[clamp(1.5rem,3vw,2.2rem)] font-playfair font-bold mb-3 text-love-dark">关于我们</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">两个独立的灵魂，因爱而相连</p>
+                </div>
+                
+                <!-- 头像展示 -->
+                <div class="relative flex justify-center items-center py-8 md:py-12">
+                    <!-- 男生头像 -->
+                    <div class="relative z-10 float-animation" style="animation-delay: 0.2s">
+                        <div class="w-40 h-40 md:w-56 md:h-56 rounded-full overflow-hidden border-4 border-white avatar-shadow">
+                            <img src="./img/3.jpg" alt="男生头像" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-white px-4 py-2 rounded-full shadow-md">
+                            <h3 class="font-medium text-love-dark">他</h3>
+                        </div>
+                    </div>
+                    
+                    <!-- 中间爱心装饰 -->
+                    <div class="absolute z-20 w-16 h-16 md:w-20 md:h-20 bg-love-primary rounded-full flex items-center justify-center text-white text-xl md:text-2xl heart-beat shadow-lg">
+                        <i class="fa fa-heart"></i>
+                    </div>
+                    
+                    <!-- 女生头像 -->
+                    <div class="relative z-10 float-animation" style="animation-delay: 0.5s">
+                        <div class="w-40 h-40 md:w-56 md:h-56 rounded-full overflow-hidden border-4 border-white avatar-shadow">
+                            <img src="./img/26.jpg" alt="女生头像" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute -bottom-3 left-1/2 transform -translate-x-1/2 bg-white px-4 py-2 rounded-full shadow-md">
+                            <h3 class="font-medium text-love-dark">她</h3>
+                        </div>
+                    </div>
+                    
+                    <!-- 背景装饰 -->
+                    <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-64 h-64 md:w-96 md:h-96 bg-love-light rounded-full -z-10"></div>
+                </div>
+                
+                <!-- 爱情宣言 -->
+                <div class="text-center max-w-2xl mx-auto p-6 bg-love-light/50 rounded-2xl">
+                    <p class="text-gray-700 italic">
+                        "从遇见你的那一刻起，我就知道，我们的故事才刚刚开始。愿我们一起走过四季，看遍风景，直到时间的尽头。"
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 照片集区域 -->
+    <section id="gallery" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-playfair font-bold mb-4 text-love-dark">我们的照片集</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">每一张照片都记录着我们的幸福时刻，定格美好瞬间</p>
+            </div>
+            
+            <!-- 照片筛选器 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button class="filter-btn active px-5 py-2 rounded-full bg-love-primary text-white font-medium transition-all">
+                    全部
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-love-light hover:bg-love-light/80 font-medium transition-all">
+                    日常点滴
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-love-light hover:bg-love-light/80 font-medium transition-all">
+                    旅行记忆
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-love-light hover:bg-love-light/80 font-medium transition-all">
+                    特殊日子
+                </button>
+                <button class="filter-btn px-5 py-2 rounded-full bg-love-light hover:bg-love-light/80 font-medium transition-all">
+                    甜蜜瞬间
+                </button>
+            </div>
+            
+            <!-- 照片画廊 - 瀑布流布局 -->
+            <div class="masonry-grid">
+                <!-- 照片项1 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="旅行记忆">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/15.jpg" class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">一起看电影</h3>
+                            <p class="text-gray-200 text-sm">2024年8月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项2 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="日常点滴">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/32.jpg"  class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">努力学习</h3>
+                            <p class="text-gray-200 text-sm">2025年10月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项3 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="特殊日子">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/27.jpg" class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">簪花</h3>
+                            <p class="text-gray-200 text-sm">2025年5月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项4 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="甜蜜瞬间">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/13.jpg"  class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">黄鹤楼·红墙</h3>
+                            <p class="text-gray-200 text-sm">黄鹤楼</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项5 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="旅行记忆">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/7.jpg"  class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">二七广场</h3>
+                            <p class="text-gray-200 text-sm">2025年10月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项6 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="日常点滴">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/20.jpg" class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">水母</h3>
+                            <p class="text-gray-200 text-sm">2025年10月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项7 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="特殊日子">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/25.jpg"  class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">哇！大鱼</h3>
+                            <p class="text-gray-200 text-sm">2025年10月</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 照片项8 -->
+                <div class="masonry-item cursor-pointer opacity-0" data-category="甜蜜瞬间">
+                    <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                        <img src="./img/24.jpg"class="w-full h-auto rounded-xl">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                            <h3 class="text-white text-xl font-semibold mb-1">曹魏古城</h3>
+                            <p class="text-gray-200 text-sm">2025年5月</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 加载更多按钮 -->
+            <div class="text-center mt-12">
+                <button id="load-more" class="px-8 py-3 bg-white border border-love-light hover:border-love-primary text-love-dark hover:text-love-primary rounded-full font-medium transition-all shadow-sm hover:shadow-md">
+                    加载更多 <i class="fa fa-heart ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 精彩瞬间 -->
+    <section id="moments" class="py-16 md:py-24 bg-love-light">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,3vw,2.5rem)] font-playfair font-bold mb-4 text-love-dark">精彩瞬间</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">那些值得永远珍藏的美好时刻</p>
+            </div>
+            
+            <!-- 精选大图 -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                <div class="relative overflow-hidden rounded-xl shadow-lg scale-hover h-[500px] opacity-0">
+                    <img src="./img/29.jpg" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-8">
+                        <h3 class="text-white text-2xl font-playfair font-semibold mb-2">大鱼，饿了</h3>
+                        <p class="text-gray-200">2025年10月 · 海洋馆</p>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-xl shadow-lg scale-hover h-[500px] opacity-0">
+                    <img src="./img/28.jpg " class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-8">
+                        <h3 class="text-white text-2xl font-playfair font-semibold mb-2">大师画作</h3>
+                        <p class="text-gray-200">2025年5月</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 三张小图 -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="relative overflow-hidden rounded-xl shadow-md scale-hover h-[300px] opacity-0">
+                    <img src="./img/11.jpg" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-6">
+                        <h3 class="text-white text-xl font-playfair font-semibold">大海呀</h3>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-xl shadow-md scale-hover h-[300px] opacity-0">
+                    <img src="./img/19.jpg"  class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-6">
+                        <h3 class="text-white text-xl font-playfair font-semibold">生日快乐</h3>
+                    </div>
+                </div>
+                <div class="relative overflow-hidden rounded-xl shadow-md scale-hover h-[300px] opacity-0">
+                    <img src="./img/18.jpg"  class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex flex-col justify-end p-6">
+                        <h3 class="text-white text-xl font-playfair font-semibold">一起闯！</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 爱情寄语 -->
+    <section class="py-16 md:py-20 bg-love-primary/10">
+        <div class="container mx-auto px-4">
+            <div class="max-w-3xl mx-auto text-center">
+                <i class="fa fa-quote-left text-4xl text-love-primary/30 mb-6"></i>
+                <p class="text-gray-700 text-lg md:text-xl italic mb-8 leading-relaxed">
+                    "爱情不是寻找一个完美的人，而是学会用完美的眼光，欣赏那个并不完美的人。感谢你出现在我的生命里，让每一天都充满了意义和温暖。"
+                </p>
+                <div class="inline-block">
+                    <div class="w-16 h-1 bg-love-primary mx-auto mb-4 rounded-full"></div>
+                    <p class="text-love-dark font-medium">我们的爱情寄语</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-love-dark text-white pt-16 pb-8">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <div class="flex items-center justify-center space-x-2 mb-6">
+                    <span class="text-2xl text-love-secondary heart-beat">
+                        <i class="fa fa-heart"></i>
+                    </span>
+                    <span class="text-xl font-playfair font-bold">我们的故事</span>
+                </div>
+                <p class="text-gray-300 max-w-md mx-auto">
+                    记录我们爱情的每一个美好瞬间，让时光留住所有甜蜜回忆
+                </p>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-6 mb-12">
+                <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                    <i class="fa fa-download mr-2"></i> 下载照片
+                </a>
+                <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                    <i class="fa fa-share-alt mr-2"></i> 分享故事
+                </a>
+                <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                    <i class="fa fa-plus-circle mr-2"></i> 添加照片
+                </a>
+                <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                    <i class="fa fa-cog mr-2"></i> 网站设置
+                </a>
+            </div>
+            
+            <!-- 版权信息 -->
+            <div class="border-t border-love-dark/50 pt-8 text-center text-gray-400 text-sm">
+                <p>© 2023 我们的故事. 珍藏每一刻的爱.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 照片详情模态框 -->
+    <div id="image-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 opacity-0 pointer-events-none transition-opacity duration-300">
+        <div class="max-w-5xl w-full max-h-[90vh] p-4 relative">
+            <!-- 关闭按钮 -->
+            <button id="close-modal" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/50 text-white flex items-center justify-center hover:bg-black/80 transition-colors z-10">
+                <i class="fa fa-times"></i>
+            </button>
+            
+            <!-- 模态框内容 -->
+            <div class="bg-white rounded-xl overflow-hidden max-h-[90vh] flex flex-col md:flex-row">
+                <!-- 图片部分 -->
+                <div class="md:w-2/3 bg-gray-100 flex items-center justify-center p-4">
+                    <img id="modal-image" src="./img/5.jpg" alt="照片详情" class="max-w-full max-h-[60vh] object-contain">
+                </div>
+                
+                <!-- 信息部分 -->
+                <div class="md:w-1/3 p-6 overflow-y-auto">
+                    <h3 id="modal-title" class="text-2xl font-playfair font-bold mb-2"></h3>
+                    <p id="modal-date" class="text-love-primary mb-4"></p>
+                    
+                    <div class="mb-6">
+                        <h4 class="font-semibold mb-2">关于这张照片</h4>
+                        <p id="modal-description" class="text-gray-600 text-sm leading-relaxed"></p>
+                    </div>
+                    
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <span class="px-3 py-1 bg-love-light text-love-dark text-sm rounded-full">我们的回忆</span>
+                        <span id="modal-tag" class="px-3 py-1 bg-love-light text-love-dark text-sm rounded-full"></span>
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button class="flex-1 px-4 py-3 bg-love-primary hover:bg-love-primary/90 text-white rounded-lg font-medium transition-all">
+                            <i class="fa fa-download mr-2"></i> 保存照片
+                        </button>
+                        <button class="w-12 h-12 bg-love-light hover:bg-love-light/80 rounded-lg flex items-center justify-center transition-all">
+                            <i class="fa fa-heart-o text-love-primary"></i>
+                        </button>
+                        <button class="w-12 h-12 bg-love-light hover:bg-love-light/80 rounded-lg flex items-center justify-center transition-all">
+                            <i class="fa fa-share-alt text-love-primary"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 定义img文件夹中所有真实照片文件名
+        const allRealPhotos = [
+            '1.jpg', '2.jpg',  '4.jpg','6.jpg','8.jpg', '9.jpg', '10.jpg',
+            '12.jpg','14.jpg',  '16.jpg','17.jpg', 
+           '21.jpg','22.jpg', '23.jpg','30.jpg',
+            '31.jpg','33.jpg','34.jpg','35.jpg','36.jpg'
+        ];
+        let usedPhotoIndexes = [];
+        
+        // 页面加载动画
+        document.addEventListener('DOMContentLoaded', () => {
+            // 英雄区域元素动画
+            setTimeout(() => {
+                document.getElementById('hero-title').classList.add('fade-in');
+                document.getElementById('hero-title').style.opacity = 1;
+            }, 300);
+            
+            setTimeout(() => {
+                document.getElementById('hero-subtitle').classList.add('fade-in');
+                document.getElementById('hero-subtitle').style.opacity = 1;
+            }, 600);
+            
+            setTimeout(() => {
+                document.getElementById('hero-buttons').classList.add('fade-in');
+                document.getElementById('hero-buttons').style.opacity = 1;
+            }, 900);
+            
+            // 初始化其他元素的渐入动画
+            setTimeout(() => {
+                animateOnScroll();
+            }, 1000);
+        });
+        
+        // 导航栏滚动效果
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow');
+                navbar.classList.remove('py-3');
+            } else {
+                navbar.classList.add('py-3');
+                navbar.classList.remove('py-2', 'shadow');
+            }
+        });
+        
+        // 移动端菜单切换
+        const menuToggle = document.getElementById('menu-toggle');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        menuToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            const icon = menuToggle.querySelector('i');
+            if (icon.classList.contains('fa-bars')) {
+                icon.classList.replace('fa-bars', 'fa-times');
+            } else {
+                icon.classList.replace('fa-times', 'fa-bars');
+            }
+        });
+        
+        // 照片筛选功能
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        let galleryItems = document.querySelectorAll('.masonry-item');
+        
+        filterButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // 更新按钮状态
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-love-primary', 'text-white');
+                    btn.classList.add('bg-love-light', 'hover:bg-love-light/80');
+                });
+                button.classList.add('active', 'bg-love-primary', 'text-white');
+                button.classList.remove('bg-love-light', 'hover:bg-love-light/80');
+                
+                const category = button.textContent.trim();
+                
+                // 筛选照片
+                galleryItems.forEach(item => {
+                    if (category === '全部' || item.dataset.category === category) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // 照片数据
+        const photoData = {
+            '一起看电影': {
+                date: '2025年8月 · 郑州',
+                description: '这是我们在郑州时拍摄的照片，那天我们看了《坏蛋联盟2》，留下了这个美好的瞬间。',
+                tag: '日常点滴'
+            },
+            '海洋馆': {
+                date: '2025年10月 · 郑州',
+                description: '在海洋馆里，看到了各种各样的鱼，还看了有趣的演出表演',
+                tag: '旅行记忆'
+            },
+            '黄鹤楼· 红墙': {
+                date: '2025年4月 · 武汉',
+                description: '那天黄鹤楼人很多，排队的拍照的都拍了很长的队',
+                tag: '旅行记忆'
+            },
+            '曹魏古城': {
+                date: '2025年5月 · 曹魏古城',
+                description: '当时看到了曹操跳舞',
+                tag: '旅行记忆'
+            },
+            '二七广场': {
+                date: '2025年5月 · 二七广场',
+                description: '人特别多',
+                tag: '旅行记忆'
+            }
+        };
+        
+        // 照片详情模态框功能
+        const imageModal = document.getElementById('image-modal');
+        const closeModal = document.getElementById('close-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDate = document.getElementById('modal-date');
+        const modalDescription = document.getElementById('modal-description');
+        const modalTag = document.getElementById('modal-tag');
+        
+        // 打开模态框
+        function setupModalHandler(item) {
+            item.addEventListener('click', () => {
+                const image = item.querySelector('img');
+                const title = item.querySelector('h3').textContent;
+                const date = item.querySelector('p').textContent;
+                const category = item.dataset.category;
+                
+                // 填充模态框内容
+                modalImage.src = image.src;
+                modalImage.alt = image.alt;
+                modalTitle.textContent = title;
+                modalDate.textContent = date;
+                modalTag.textContent = category;
+                
+                // 填充额外信息（如果有）
+                if (photoData[title]) {
+                    modalDescription.textContent = photoData[title].description;
+                } else {
+                    modalDescription.textContent = '这是我们爱情旅程中的一个美好瞬间，记录了我们在一起的幸福时光。每一个时刻都值得被珍藏，每一段回忆都将成为我们爱情故事的一部分。';
+                }
+                
+                // 显示模态框
+                imageModal.classList.remove('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            });
+        }
+        
+        // 为初始照片绑定模态框事件
+        galleryItems.forEach(item => setupModalHandler(item));
+        
+        // 关闭模态框
+        closeModal.addEventListener('click', () => {
+            imageModal.classList.add('opacity-0', 'pointer-events-none');
+            document.body.style.overflow = 'auto'; // 恢复滚动
+        });
+        
+        // 点击模态框外部关闭
+        imageModal.addEventListener('click', (e) => {
+            if (e.target === imageModal) {
+                imageModal.classList.add('opacity-0', 'pointer-events-none');
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        // 加载更多功能 - 确保每次加载4张照片
+        const loadMoreBtn = document.getElementById('load-more');
+        let isLoading = false;
+        
+        loadMoreBtn.addEventListener('click', () => {
+            if (isLoading) return;
+            
+            isLoading = true;
+            loadMoreBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+            
+            // 模拟加载延迟
+            setTimeout(() => {
+                const gallery = document.querySelector('.masonry-grid');
+                const categories = ['日常点滴', '旅行记忆', '特殊日子', '甜蜜瞬间'];
+                const titles = {
+                    '日常点滴': ['1', '2', '3', '4', '5', '6', '7', '8'],
+                    '旅行记忆': ['9', '10', '11', '12', '13', '14', '15', '16'],
+                    '特殊日子': ['17', '18', '19', '20', '21', '22', '23', '24'],
+                    '甜蜜瞬间': ['25', '26', '27', '28', '29', '30', '31', '32']
+                };
+                
+                // 确保每次加载4张照片
+                const newPhotosCount = 5;
+                const newItems = [];
+                
+                for (let i = 0; i < newPhotosCount; i++) {
+                    // 随机选择分类和标题
+                    const category = categories[Math.floor(Math.random() * categories.length)];
+                    const title = titles[category][Math.floor(Math.random() * titles[category].length)];
+                    const month = Math.floor(Math.random() * 12) + 1;
+                    const locations = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+                    const location = locations[Math.floor(Math.random() * locations.length)];
+                    
+                    // 处理照片索引，避免重复加载
+                    if (usedPhotoIndexes.length >= allRealPhotos.length) {
+                        usedPhotoIndexes = []; // 所有照片都用过了，重置
+                    }
+                    
+                    // 随机选择一个未使用的照片
+                    let randomIndex;
+                    do {
+                        randomIndex = Math.floor(Math.random() * allRealPhotos.length);
+                    } while (usedPhotoIndexes.includes(randomIndex));
+                    
+                    usedPhotoIndexes.push(randomIndex);
+                    const photoPath = `./img/${allRealPhotos[randomIndex]}`;
+                    
+                    // 创建新照片项
+                    const newItem = document.createElement('div');
+                    newItem.className = 'masonry-item cursor-pointer opacity-0';
+                    newItem.dataset.category = category;
+                    newItem.innerHTML = `
+                        <div class="relative overflow-hidden rounded-xl shadow-md scale-hover photo-container">
+                            <img src="${photoPath}" alt="${title}的照片" class="w-full h-auto rounded-xl">
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent photo-overlay flex flex-col justify-end p-6">
+                                <h3 class="text-white text-xl font-semibold mb-1">${title}</h3>
+                                <p class="text-gray-200 text-sm">2025年${month}月 · ${location}</p>
+                            </div>
+                        </div>
+                    `;
+                    
+                    gallery.appendChild(newItem);
+                    newItems.push(newItem);
+                    setupModalHandler(newItem);
+                }
+                
+                // 更新galleryItems数组
+                galleryItems = document.querySelectorAll('.masonry-item');
+                
+                // 触发动画，确保新照片可见
+                setTimeout(() => {
+                    newItems.forEach((item, index) => {
+                        setTimeout(() => {
+                            item.classList.add('fade-in');
+                            item.style.opacity = 1;
+                        }, index * 150); // 错开动画时间，创造流畅效果
+                    });
+                }, 100);
+                
+                // 恢复按钮状态
+                isLoading = false;
+                loadMoreBtn.innerHTML = '加载更多 <i class="fa fa-heart ml-2"></i>';
+                
+                // 如果处于筛选状态，确保新照片符合当前筛选条件
+                const activeFilter = document.querySelector('.filter-btn.active');
+                if (activeFilter && activeFilter.textContent.trim() !== '全部') {
+                    const activeCategory = activeFilter.textContent.trim();
+                    newItems.forEach(item => {
+                        if (item.dataset.category !== activeCategory) {
+                            item.style.display = 'none';
+                        }
+                    });
+                }
+                
+            }, 1500);
+        });
+        
+        // 滚动动画 - 元素进入视口时显示动画
+        const animateOnScroll = () => {
+            // 选择所有需要添加动画的元素
+            const elements = document.querySelectorAll(
+                '.masonry-item, #moments .grid > div, section:nth-of-type(2) .rounded-full'
+            );
+            
+            elements.forEach((element, index) => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible && element.style.opacity !== '1') {
+                    // 错开动画时间，创造层次感
+                    setTimeout(() => {
+                        element.classList.add('fade-in');
+                        element.style.opacity = 1;
+                    }, index * 100);
+                }
+            });
+        };
+        
+        // 监听滚动事件
+        window.addEventListener('scroll', animateOnScroll);
+    </script>
+</body>
+</html>
+     
